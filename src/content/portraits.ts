@@ -17,7 +17,7 @@ export const portraits: Record<string, Portrait> = {
   'lim-kit-siang': { credit: 'Firdaus Latif', licence: 'CC BY-SA 2.0', url: 'https://commons.wikimedia.org/wiki/File:Lim_Kit_Siang_cropped.jpg' },
   'karpal': { credit: '__earth, 2011', licence: 'CC BY 3.0', url: 'https://commons.wikimedia.org/wiki/File:Karpal_Singh_in_Kuching,_2011.jpg' },
   'wan-azizah': { credit: 'Pocket News, 2015', licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:Wan_Azizah.jpg' },
-  'taib': { credit: 'source disputed on Wikimedia Commons', url: 'https://commons.wikimedia.org/wiki/File:Portrait_of_Abdul_Taib.jpg' },
+  'taib': { credit: 'Universiti Malaysia Sarawak, 2022', licence: 'CC BY 2.0', url: 'https://commons.wikimedia.org/wiki/File:MKUNIMAS26_Abdul_Taib_Mahmud_(cropped).jpg' },
   'hussein': {},
   'dr-ismail': {},
   'tan-cheng-lock': {},
