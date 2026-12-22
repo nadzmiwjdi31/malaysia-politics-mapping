@@ -88,5 +88,6 @@ Design tokens and rules are in [DESIGN.md](DESIGN.md).
 
 - Current affairs are a snapshot of 22 December 2026 and do not update themselves.
 - Party positions, compass coordinates and leadership styles are editorial estimates. Do not cite them as data.
-- Some references come from standard bibliographic knowledge and are marked for checking.
+- References were matched to a catalogue, publisher or official record. Their summaries were mostly written without reading the full work.
+- Two quotations are still labelled “Wording not checked”.
 - The text was written with AI assistance and has not been peer reviewed.

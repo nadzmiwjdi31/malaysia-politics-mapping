@@ -16,14 +16,14 @@ const names = (a: string[]) => a.length === 1 ? a[0] : a.length > 20 ? [...a.sli
 const end = (s: string) => (/[.?!]$/.test(s) ? s : `${s}.`)
 /** APA 7th edition reference as parts, so titles can be set in italics. */
 export function apa(r: Ref): CitePart[] {
-  const p: CitePart[] = [{ t: `${end(names(r.authors))} (${r.year}). ` }]
+  const p: CitePart[] = [{ t: `${end(names(r.authors))} ${r.edited ? `(Ed${r.authors.length > 1 ? 's' : ''}.). ` : ''}(${r.year}). ` }]
   if (r.kind === 'article') {
     const issue = r.volume?.match(/^(\S+?)(\(.+\))$/)
     p.push({ t: `${end(r.title)} ` }, { t: r.container ?? '', i: true })
     if (r.volume) p.push({ t: ', ' }, { t: issue ? issue[1] : r.volume, i: true }, { t: issue ? issue[2] : '' })
     p.push({ t: r.pages ? `, ${r.pages}. ` : '. ' })
   } else if (r.kind === 'chapter') {
-    p.push({ t: `${end(r.title)} In ` }, { t: r.container ?? '', i: true }, { t: `${r.pages ? ` (pp. ${r.pages})` : ''}. ` })
+    p.push({ t: `${end(r.title)} In ${r.editors ? `${r.editors}, ` : ''}` }, { t: r.container ?? '', i: true }, { t: `${r.pages ? ` (pp. ${r.pages})` : ''}. ` })
     if (r.publisher) p.push({ t: `${end(r.publisher)} ` })
   } else if (r.kind === 'news' || (r.kind === 'web' && r.container)) {
     p.push({ t: r.title.replace(/\.$/, ''), i: true }, { t: /[?!]$/.test(r.title) ? ' ' : '. ' })
@@ -31,7 +31,7 @@ export function apa(r: Ref): CitePart[] {
   } else {
     p.push({ t: r.title, i: true })
     if (r.kind === 'dataset') p.push({ t: ' [Data set]' })
-    const where = [r.container, r.volume, r.pages].filter(Boolean).join(', ')
+    const where = [r.edition, r.container, r.volume, r.pages].filter(Boolean).join(', ')
     p.push({ t: where ? ` (${where}). ` : /[?!]$/.test(r.title) ? ' ' : '. ' })
     if (r.publisher && !r.authors.includes(r.publisher)) p.push({ t: `${end(r.publisher)} ` })
   }
