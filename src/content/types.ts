@@ -13,7 +13,7 @@ export interface Ref {
   id: string; kind: RefKind
   /** APA-style names, e.g. "Crouch, H.". Use the full name for organisations. */
   authors: string[]; year: string; title: string
-  container?: string; volume?: string; pages?: string; publisher?: string; doi?: string; url?: string
+  container?: string; volume?: string; pages?: string; publisher?: string; doi?: string; edition?: string; editors?: string; edited?: boolean; url?: string
   institution?: string; cats: RefCategory[]; summary: string
   /** confirmed: the record was found in an editorial search. standard: bibliographic knowledge, re-check before citing. */
   check: 'confirmed' | 'standard'
