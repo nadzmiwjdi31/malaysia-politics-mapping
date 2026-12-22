@@ -57,7 +57,7 @@ export function ThinkerPage() {
   const t = thinkers.find((x) => x.id === id)
   useTitle(t?.name ?? 'Not found')
   if (!t) return <NotFound what="thinker" />
-  const bs = books.filter((b) => b.thinker === t.id), qs = quotes.filter((q) => q.thinker === t.id), is = ideologies.filter((i) => i.thinkers.includes(t.name))
+  const bs = books.filter((b) => b.thinker === t.id), qs = quotes.filter((q) => q.thinker === t.id), is = ideologies.filter((i) => i.thinkers.some((n) => n === t.id || n === t.name))
   return (
     <div className="wrap page">
       <PageHead crumbs={[['Library', '/library']]} title={t.name} lead={t.summary} meta={<><span>{t.life}</span><span>{t.tradition}</span></>} actions={<SaveButton id={`library/thinkers/${t.id}`} />} />

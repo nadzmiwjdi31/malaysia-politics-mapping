@@ -2,6 +2,7 @@ import { forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DataTable, Figure, useTip, useWidth } from '../charts/frame'
+import { hasSymbol, PartySymbol, symbolSrc } from '../components/PartySymbol'
 import { PageHead, Select, useTitle } from '../components/ui'
 import { coalitions, governments, parties, partyLinks } from '../content/parties'
 import type { PartyLink } from '../content/types'
@@ -19,12 +20,12 @@ const colourNow = (id: string) => { const m = byId.get(id)!.memberships.find((x)
 interface N extends SimulationNodeDatum { id: string }
 const W = 900, H = 600
 function place() {
-  const anchor: Record<string, [number, number]> = { bn: [0.36, 0.3], ph: [0.2, 0.68], pn: [0.62, 0.24], gps: [0.84, 0.72], sabah: [0.52, 0.8], other: [0.84, 0.3] }
+  const anchor: Record<string, [number, number]> = { bn: [0.36, 0.3], ph: [0.2, 0.68], pn: [0.62, 0.24], gps: [0.78, 0.72], sabah: [0.52, 0.8], other: [0.84, 0.3] }
   const nodes: N[] = parties.map((p, i) => ({ id: p.id, x: W / 2 + Math.cos(i) * 200, y: H / 2 + Math.sin(i) * 150 }))
   const at = (n: N) => { const m = byId.get(n.id)!.memberships.find((x) => x.to == null); return anchor[m ? coal.get(m.c)!.colour : byId.get(n.id)!.region === 'National' ? 'other' : byId.get(n.id)!.region === 'Sabah' ? 'sabah' : 'gps'] ?? anchor.other }
   forceSimulation(nodes).force('link', forceLink<N, { source: string; target: string }>(partyLinks.map((l) => ({ source: l.a, target: l.b }))).id((d) => d.id).distance(95).strength(0.12))
-    .force('charge', forceManyBody().strength(-260)).force('collide', forceCollide(52)).force('x', forceX<N>((d) => at(d)[0] * W).strength(0.22)).force('y', forceY<N>((d) => at(d)[1] * H).strength(0.26)).stop().tick(400)
-  return new Map(nodes.map((n) => [n.id, { x: Math.max(40, Math.min(W - 40, n.x!)), y: Math.max(26, Math.min(H - 26, n.y!)) }]))
+    .force('charge', forceManyBody().strength(-260)).force('collide', forceCollide(64)).force('x', forceX<N>((d) => at(d)[0] * W).strength(0.22)).force('y', forceY<N>((d) => at(d)[1] * H).strength(0.26)).stop().tick(400)
+  return new Map(nodes.map((n) => [n.id, { x: Math.max(66, Math.min(W - 66, n.x!)), y: Math.max(26, Math.min(H - 26, n.y!)) }]))
 }
 
 function Network() {
@@ -41,14 +42,14 @@ function Network() {
       <div className="net">
         <div className="net-plot"><svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Network of party relationships. Select a party for details.">
           {links.map((l) => { const a = pos.get(l.a)!, b = pos.get(l.b)!; return <line key={l.a + l.b + l.type} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`rel r-${l.type}${mine.includes(l) ? ' on' : ''}`} /> })}
-          {parties.map((q) => { const c = pos.get(q.id)!, w = Math.max(44, q.abbr.length * 8.6 + 20); return (
+          {parties.map((q) => { const c = pos.get(q.id)!, w = q.abbr.length * 8.8 + 64; return (
             <g key={q.id} className={`pnode${q.id === on ? ' sel' : near.has(q.id) ? ' near' : ' far'}`} role="button" tabIndex={0} aria-pressed={q.id === on} aria-label={q.name} onClick={() => setOn(q.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOn(q.id) } }}>
-              <rect x={c.x - w / 2} y={c.y - 15} width={w} height="30" rx="15" style={{ stroke: colourNow(q.id) }} /><text x={c.x} y={c.y + 5}>{q.abbr}</text>
+              <rect x={c.x - w / 2} y={c.y - 15} width={w} height="30" rx="15" style={{ stroke: colourNow(q.id) }} /><image href={symbolSrc(q.id)} x={c.x - w / 2 + 12} y={c.y - 10} width="26" height="20" /><text x={c.x + 17} y={c.y + 5}>{q.abbr}</text>
             </g>) })}
         </svg></div>
         <div className="net-info" aria-live="polite">
           <Select label="Selected party" value={on} onChange={setOn} options={[...parties].sort((a, b) => a.abbr.localeCompare(b.abbr)).map((x) => [x.id, x.abbr] as const)} />
-          <p>{p.summary}</p>
+          <div className="net-party"><PartySymbol id={on} size="m" /><p>{p.summary}</p></div>
           <ul className="ties">{mine.map((l) => { const o = byId.get(l.a === on ? l.b : l.a)!; return <li key={l.a + l.b + l.type}><span className="tag tag-plain">{types[l.type]}</span><p><button type="button" className="as-link" onClick={() => setOn(o.id)}>{o.abbr}</button>, {l.year}. {l.note}</p></li> })}{!mine.length && <li><p className="muted">No relationship of the selected kinds is recorded.</p></li>}</ul>
           <Link className="btn" to={`/parties/${on}`}>Open profile</Link>
         </div>
@@ -73,8 +74,8 @@ function Tracker() {
       </div>
       <p className="tracker-gov">{gov ? <><strong>In government: {gov.name}</strong> ({gov.pm}). {gov.parties.replace(/\.$/, '')}.</> : <><strong>Before independence.</strong> Britain governed, with an elected Alliance ministry from 1955.</>}{y === 2020 && ' Pakatan Harapan governed until February that year.'}{y === 2018 && ' Barisan Nasional governed until May that year.'}{y === 2022 && ' A BN-led government held office until November that year.'}</p>
       <ul className="coal">{groups.map(({ c, ps }) => (
-        <li key={c.id}><h3><span className="swatch" style={{ background: `var(--c-${c.colour})` }} />{c.name}</h3><p className="muted">{c.note}</p><div className="chips">{ps.map((p) => <Link key={p.id} className="chip" to={`/parties/${p.id}`}>{p.abbr}</Link>)}</div></li>))}
-        <li><h3>Outside any coalition</h3><p className="muted">Independent parties already founded by {y}. Some worked in informal pacts.</p><div className="chips">{alone.length ? alone.map((p) => <Link key={p.id} className="chip" to={`/parties/${p.id}`}>{p.abbr}</Link>) : <span className="muted">None in our directory</span>}</div></li>
+        <li key={c.id}><h3><span className="swatch" style={{ background: `var(--c-${c.colour})` }} />{c.name}{hasSymbol(c.id) && <PartySymbol id={c.id} />}</h3><p className="muted">{c.note}</p><div className="chips">{ps.map((p) => <Link key={p.id} className="chip" to={`/parties/${p.id}`}><PartySymbol id={p.id} />{p.abbr}</Link>)}</div></li>))}
+        <li><h3>Outside any coalition</h3><p className="muted">Independent parties already founded by {y}. Some worked in informal pacts.</p><div className="chips">{alone.length ? alone.map((p) => <Link key={p.id} className="chip" to={`/parties/${p.id}`}><PartySymbol id={p.id} />{p.abbr}</Link>) : <span className="muted">None in our directory</span>}</div></li>
       </ul>
       {e && <p className="muted" style={{ marginTop: 18 }}>Latest general election at that point: {e.date.slice(0, 4)}. {e.blocs.filter((b) => b.seats).slice(0, 4).map((b) => `${b.k === 'PERIKATAN' ? 'Alliance' : b.k} ${b.seats}`).join(', ')} of {e.seats}. <Link to={`/elections?ge=${e.id}`}>See results</Link></p>}
     </div>
@@ -86,7 +87,7 @@ export function Relationships() {
   return (
     <div className="wrap page">
       <PageHead crumbs={[['Parties', '/parties']]} title="Relationships and coalitions" lead="Malaysian parties rarely stay apart, and rarely stay together. Follow the ties between them, then move through the years." />
-      <section><div className="section-head"><h2>Coalition tracker</h2><p>Move the slider to see which parties shared a coalition in any year from 1952 to 2026. Changes within a year show from that year on.</p></div><Tracker /></section>
+      <section><div className="section-head"><h2>Coalition tracker</h2><p>Move the slider to see which parties shared a coalition in any year from 1952 to 2026. Changes within a year show from that year on. Symbols are those registered in November 2026, whichever year you choose.</p></div><Tracker /></section>
       <section className="section"><div className="section-head"><h2>Relationship map</h2><p>Outline colours show the coalition a party belongs to now. Distance has no meaning.</p></div><Network /></section>
       <p className="section muted">Covers the {parties.length} parties in the directory, not every registered party. BN and its federal partners are shown as at 22 December 2026, when BN’s withdrawal from government had been announced.</p>
     </div>
@@ -100,7 +101,7 @@ export function Evolution() {
   const tip = useTip()
   const go = useNavigate()
   const list = parties.filter((p) => region === 'All' || p.region === region).sort((a, b) => a.founded - b.founded)
-  const l = w < 600 ? 74 : 92, r = 10, row = 30, y0 = 1945
+  const l = w < 600 ? 74 : 134, r = 10, row = 30, y0 = 1945
   const x = (v: number) => l + ((v - y0) / (NOW + 1 - y0)) * (w - l - r)
   const H = list.length * row + 34
   const at = new Map(list.map((p, i) => [p.id, i * row + 40]))
@@ -123,7 +124,7 @@ export function Evolution() {
             <g key={p.id} className="life" role="link" tabIndex={0} aria-label={`${p.name}, founded ${p.founded}`} onClick={() => go(`/parties/${p.id}`)} onKeyDown={(e) => e.key === 'Enter' && go(`/parties/${p.id}`)}
               {...tip.bind(<><strong>{p.name}</strong><br />Founded {p.founded}{p.memberships.map((m) => <span key={m.c + m.from}><br />{coal.get(m.c)!.name}, {m.from}–{m.to ?? 'now'}</span>)}</>)}>
               <rect x={0} y={cy - row / 2} width={w} height={row} fill="transparent" />
-              <text className="rowlab" x={l - 12} y={cy + 5} textAnchor="end">{p.abbr}</text>
+              <text className="rowlab" x={l - 12} y={cy + 5} textAnchor="end">{p.abbr}</text>{w >= 600 && <image href={symbolSrc(p.id)} x={0} y={cy - 11} width="32" height="22" />}
               <line x1={x(p.founded)} x2={x(NOW + 0.9)} y1={cy} y2={cy} className="lifeline" />
               {p.memberships.map((m) => <rect key={m.c + m.from} x={x(Math.max(m.from, p.founded))} width={Math.max(4, x((m.to ?? NOW + 0.9)) - x(Math.max(m.from, p.founded)) - 2)} y={cy - 5} height="10" rx="3" style={{ fill: `var(--c-${coal.get(m.c)!.colour})` }} />)}
               <circle cx={x(p.founded)} cy={cy} r="4.5" />

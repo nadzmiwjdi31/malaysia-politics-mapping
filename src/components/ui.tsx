@@ -37,10 +37,11 @@ export function FollowButton({ id, quiet = false }: { id: string; quiet?: boolea
 }
 
 /** Page heading used on every section and detail page. */
-export function PageHead({ title, lead, crumbs = [], meta, actions }: { title: ReactNode; lead?: ReactNode; crumbs?: [string, string][]; meta?: ReactNode; actions?: ReactNode }) {
+export function PageHead({ title, lead, crumbs = [], meta, actions, mark }: { mark?: ReactNode; title: ReactNode; lead?: ReactNode; crumbs?: [string, string][]; meta?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="page-head">
+    <header className={mark ? 'page-head has-mark' : 'page-head'}>
       {crumbs.length > 0 && <nav aria-label="Breadcrumb" className="crumbs"><ol>{crumbs.map(([t, to]) => <li key={to}><Link to={to}>{t}</Link></li>)}</ol></nav>}
+      {mark}
       <h1>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
       {(meta || actions) && <div className="page-meta">{meta && <div className="meta">{meta}</div>}{actions && <div className="actions">{actions}</div>}</div>}

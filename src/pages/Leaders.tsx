@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { NotFound } from '../App'
+import { PartySymbol } from '../components/PartySymbol'
 import { ReferenceList } from '../components/References'
 import { Article, Empty, PageHead, Related, SaveButton, Select, TextFilter, Toc, useTitle } from '../components/ui'
 import { leaders, styles } from '../content/leaders'
@@ -44,7 +45,7 @@ export function LeaderProfile() {
   return (
     <div className="wrap page">
       <PageHead crumbs={[['Leaders', '/leaders']]} title={l.name} lead={l.summary} meta={<span>{life(l)}</span>} actions={<><SaveButton id={`leaders/${l.id}`} /><Link className="btn" to={`/leaders/compare?l=${l.id}`}>Compare</Link></>} />
-      <Article rail={<><dl className="facts"><div><dt>Styled as</dt><dd>{l.honorific}</dd></div><div><dt>Offices</dt>{l.offices.map((o) => <dd key={o}>{o}</dd>)}</div><div><dt>Party</dt><dd>{l.party.map((p, i) => <span key={p}>{i > 0 && ', '}<Link to={`/parties/${p}`}>{entry(`parties/${p}`)?.t.match(/\((.+)\)/)?.[1] ?? entry(`parties/${p}`)?.t}</Link></span>)}</dd></div>{l.asOf && <div><dt>Information current to</dt><dd>{date(l.asOf)}</dd></div>}</dl><Toc items={toc} /></>}>
+      <Article rail={<><dl className="facts"><div><dt>Styled as</dt><dd>{l.honorific}</dd></div><div><dt>Offices</dt>{l.offices.map((o) => <dd key={o}>{o}</dd>)}</div><div><dt>Party</dt><dd>{l.party.map((p) => <span key={p} className="lead-party"><PartySymbol id={p} /><Link to={`/parties/${p}`}>{entry(`parties/${p}`)?.t.match(/\((.+)\)/)?.[1] ?? entry(`parties/${p}`)?.t}</Link></span>)}</dd></div>{l.asOf && <div><dt>Information current to</dt><dd>{date(l.asOf)}</dd></div>}</dl><Toc items={toc} /></>}>
         <section id="biography"><h2>Biography</h2><div className="prose">{l.biography.map((p, i) => <p key={i}>{p}</p>)}</div></section>
         <section id="milestones"><h2>Career milestones</h2><ol className="miles">{l.milestones.map((m) => <li key={m.y + m.t}><b>{m.y}</b><span>{m.t}</span></li>)}</ol></section>
         <section id="ideas"><h2>Philosophy and governing</h2><div className="prose"><p>{l.philosophy}</p><p>{l.governing}</p></div></section>

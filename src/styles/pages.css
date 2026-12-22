@@ -93,7 +93,7 @@
 
 /* Parties */
 .party-list { border-top: 1px solid var(--ink); } .party-list li { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: start; border-bottom: 1px solid var(--line); } .party-list li > .icon-btn { margin-top: 14px; }
-.party-list a { display: grid; grid-template-columns: 118px minmax(0, 1fr) 210px; gap: 4px 24px; padding: 18px 0; text-decoration: none; }
+.party-list a { display: grid; grid-template-columns: 60px 104px minmax(0, 1fr) 210px; align-items: start; gap: 4px 24px; padding: 18px 0; text-decoration: none; }
 .abbr { font-weight: 680; font-size: 1.16rem; letter-spacing: -0.02em; } .pl-main strong { font-weight: 600; display: block; margin-bottom: 3px; } .pl-main span { color: var(--ink-2); } .pl-side { font-size: 0.9rem; color: var(--ink-3); display: grid; align-content: start; gap: 2px; } .party-list a:hover strong, .party-list a:hover .abbr { color: var(--accent); }
 .deflist { display: grid; border-top: 1px solid var(--line-strong); } .deflist > div { display: grid; grid-template-columns: minmax(110px, 190px) minmax(0, 1fr); gap: 4px 24px; padding: 13px 0; border-bottom: 1px solid var(--line); } .deflist dt { font-weight: 600; } .deflist dd { color: var(--ink-2); max-width: 72ch; }
 .deflist.two { grid-template-columns: 1fr 1fr; column-gap: var(--s7); } .deflist.two > div { grid-template-columns: 130px minmax(0, 1fr); }
@@ -102,8 +102,8 @@
 .more { margin-top: 18px; } .more summary { cursor: pointer; font-weight: 550; color: var(--ink-2); width: fit-content; } .more summary:hover { color: var(--accent); } .more[open] summary { margin-bottom: 12px; }
 .picker { border: 0; padding: 0; margin: 0; } .picker legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
 .dims { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7); } .dim h3 { margin-bottom: 3px; } .dim > .muted { font-size: 0.92rem; margin-bottom: 12px; } .more .dim { margin-top: 24px; }
-.range-ends { display: flex; justify-content: space-between; gap: 20px; font-size: 0.85rem; color: var(--ink-2); padding-left: 92px; margin-bottom: 4px; } .range-ends span:last-child { text-align: right; }
-.range li { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 2px 12px; padding: 7px 0; align-items: center; } .range li b { font-weight: 620; font-size: 0.95rem; } .range li p { grid-column: 2; font-size: 0.9rem; color: var(--ink-2); }
+.range-ends { display: flex; justify-content: space-between; gap: 20px; font-size: 0.85rem; color: var(--ink-2); padding-left: 124px; margin-bottom: 4px; } .range-ends span:last-child { text-align: right; }
+.range li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 12px; padding: 7px 0; align-items: center; } .range li b { font-weight: 620; font-size: 0.95rem; } .range li p { grid-column: 2; font-size: 0.9rem; color: var(--ink-2); }
 .range-line { position: relative; height: 12px; border-radius: 4px; background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat, var(--band-2); } .range-line i { position: absolute; inset-block: 0; background: var(--navy); border-radius: 4px; min-width: 8px; }
 .cmp { table-layout: fixed; } .cmp td, .cmp tbody th { font-size: 0.94rem; } .cmp tbody th { width: 170px; } .cmp thead td { width: 170px; border-bottom: 1px solid var(--line-strong); } .cmp thead th { font-size: 1.05rem; font-weight: 650; color: var(--ink); } .cmp td p + p { margin-top: 8px; } .cmp td { padding-right: 24px; }
 tr.on { background: var(--band); }
@@ -185,7 +185,7 @@ tr.on { background: var(--band); }
   .contents { columns: 1; } .case-qs { grid-template-columns: 1fr 1fr; } .labels { grid-template-columns: 1fr 1fr; } .deflist.two { grid-template-columns: 1fr; }
   .split { grid-template-columns: minmax(0, 1fr); } .split-list { max-height: 260px; border-bottom: 1px solid var(--line-strong); } .split-main, .seat-detail { position: static; } .split-main { order: 2; }
   .era { grid-template-columns: minmax(0, 1fr); gap: 20px; } .era-head { position: static; }
-  .party-list a { grid-template-columns: 96px minmax(0, 1fr); } .pl-side { grid-column: 2; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
+  .party-list a { grid-template-columns: 60px minmax(0, 1fr); } .party-list .sym { grid-row: 1 / span 3; } .pl-main, .pl-side { grid-column: 2; } .pl-side { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; }
   .seat-detail { grid-row: 1; }
 }
 @media (max-width: 700px) {
