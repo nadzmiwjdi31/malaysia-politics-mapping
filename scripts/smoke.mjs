@@ -17,7 +17,7 @@ const base = `http://localhost:${server.address().port}/#`
 const browser = await chromium.launch()
 const errors = []
 const context = async (o) => {
-  const c = await browser.newContext(o); const p = await c.newPage()
+  const c = await browser.newContext(o); const p = await c.newPage(); p.setDefaultTimeout(9000)
   p.on('pageerror', (e) => errors.push(`${p.url()} ${e.message}`))
   p.on('console', (m) => m.type() === 'error' && !/ERR_|Failed to load/.test(m.text()) && errors.push(`${p.url()} ${m.text()}`))
   p.on('response', (x) => x.status() === 404 && errors.push(`404 ${x.url()}`))
@@ -26,6 +26,8 @@ const context = async (o) => {
 const index = await buildIndex()
 const route = (e) => '/' + (e.to ?? (e.id === 'home' ? '' : e.id))
 const routes = [...new Set(['/', ...index.map(route), ...['results', 'trends', 'seats', 'weight'].map((v) => `/elections?view=${v}`), '/elections?ge=GE-00&view=weight', '/search?q=anwar', '/nowhere'])]
+/** page.evaluate has no timeout of its own, so a stuck page would otherwise hang the whole run. */
+const limit = (work, what, ms = 20000) => { let t; return Promise.race([work, new Promise((_, no) => { t = setTimeout(() => no(new Error(`${what} stalled`)), ms) })]).finally(() => clearTimeout(t)) }
 const settle = (p) => p.waitForFunction(() => document.querySelector('main h1') && !document.querySelector('main .loading'), null, { timeout: 9000 })
 
 // 1. Every route renders a heading, has no error page and never scrolls sideways.
@@ -36,10 +38,10 @@ const sweep = async (name, viewport, part) => {
   const p = await context({ viewport })
   await p.goto(base + '/'); await settle(p)
   for (const r of routes.filter((_, i) => i % WORKERS === part)) {
-    await p.evaluate((h) => { location.hash = h }, r)
     try {
+      await limit(p.evaluate((h) => { location.hash = h }, r), 'navigation')
       await p.waitForTimeout(25); await settle(p)
-      const s = await p.evaluate(() => ({ h: [...document.querySelectorAll('main h1')].map((x) => x.textContent).join('|'), over: document.documentElement.scrollWidth - innerWidth, ids: [...document.querySelectorAll('[id]')].map((x) => x.id).filter((x, i, a) => a.indexOf(x) !== i) }))
+      const s = await limit(p.evaluate(() => ({ h: [...document.querySelectorAll('main h1')].map((x) => x.textContent).join('|'), over: document.documentElement.scrollWidth - innerWidth, ids: [...document.querySelectorAll('[id]')].map((x) => x.id).filter((x, i, a) => a.indexOf(x) !== i) })), 'page check')
       if (r !== '/nowhere' && /not found|went wrong|could not/i.test(s.h)) errors.push(`${name} ${r}: ${s.h}`)
       if (s.h.includes('|')) errors.push(`${name} ${r}: more than one h1`)
       if (s.over > 1) errors.push(`${name} ${r}: overflows by ${s.over}px`)
@@ -54,7 +56,7 @@ const sweeps = Array.from({ length: WORKERS }, (_, i) => [sweep('desktop', { wid
 const p = await context({ viewport: { width: 1280, height: 860 } })
 let ran = 0
 const go = async (r) => { await p.goto('about:blank'); await p.goto(base + r); await settle(p) }
-const check = async (name, f) => { try { if ((await f()) === false) throw new Error('unexpected result'); ran++ } catch (e) { errors.push(`TOOL ${name}: ${e.message.split('\n')[0]}`) } }
+const check = async (name, f) => { try { if ((await limit(f(), name, 30000)) === false) throw new Error('unexpected result'); ran++ } catch (e) { errors.push(`TOOL ${name}: ${e.message.split('\n')[0]}`) } }
 const text = (s) => p.locator(s).first().innerText()
 const changes = async (sel, act) => { const a = await text(sel); await act(); await p.waitForTimeout(250); return a !== (await text(sel)) }
 const slide = (l, v) => l.evaluate((e, x) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, x); e.dispatchEvent(new Event('input', { bubbles: true })) }, String(v))
@@ -70,7 +72,7 @@ await check('party compare', async () => { await go('/parties/compare'); return 
 await check('relationship map', async () => { await go('/parties/relationships'); return changes('.net-info', () => p.locator('.pnode').nth(6).click()) })
 await check('coalition tracker', async () => changes('.tracker-gov', () => slide(p.locator('.tracker-year input'), 1971)))
 await check('party evolution', async () => { await go('/parties/evolution'); return (await p.locator('.life').count()) > 20 })
-await check('leader compare', async () => { await go('/leaders/compare'); return changes('.cmp', () => p.locator('main select').first().selectOption('badawi').catch(() => p.locator('main select').first().selectOption({ index: 4 }))) })
+await check('leader compare', async () => { await go('/leaders/compare'); return changes('.cmp', () => p.locator('main select').first().selectOption({ index: 4 })) })
 await check('timeline', async () => { await go('/history'); await p.locator('.events button').nth(12).click(); await p.locator('.ev-body').waitFor(); return (await p.locator('.ev-body').count()) === 1 })
 await check('timeline filter', async () => changes('.era', () => p.locator('main input').first().fill('1mdb')))
 await check('election pick', async () => { await go('/elections'); return changes('.result-line', () => p.getByRole('button', { name: 'Previous election' }).click()) })

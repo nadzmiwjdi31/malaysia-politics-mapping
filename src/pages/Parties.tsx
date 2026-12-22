@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { NotFound } from '../App'
 import { Columns } from '../charts/Bars'
 import { Figure } from '../charts/frame'
+import { PartySymbol } from '../components/PartySymbol'
 import { ReferenceList } from '../components/References'
 import { Article, Empty, PageHead, Related, SaveButton, Select, Tabs, TextFilter, Toc, useTitle } from '../components/ui'
 import { dimensions, governments, parties, partyLinks } from '../content/parties'
@@ -50,7 +51,7 @@ export function PartyDirectory() {
         </div>
         <p className="count" aria-live="polite">{list.length} of {parties.length} parties</p>
         {list.length ? <ul className="party-list">{list.map((p) => (
-          <li key={p.id}><Link to={`/parties/${p.id}`}><span className="abbr">{p.abbr}</span><span className="pl-main"><strong>{p.name}</strong><span>{p.summary}</span></span><span className="pl-side"><span>{p.alignment.coalition}</span><span>Founded {p.founded}</span><span>{lastSeats(p) == null ? 'Did not contest GE15' : `${lastSeats(p)} seat${lastSeats(p) === 1 ? '' : 's'} at GE15`}</span></span></Link><SaveButton id={`parties/${p.id}`} quiet /></li>))}</ul>
+          <li key={p.id}><Link to={`/parties/${p.id}`}><PartySymbol id={p.id} size="m" /><span className="abbr">{p.abbr}</span><span className="pl-main"><strong>{p.name}</strong><span>{p.summary}</span></span><span className="pl-side"><span>{p.alignment.coalition}</span><span>Founded {p.founded}</span><span>{lastSeats(p) == null ? 'Did not contest GE15' : `${lastSeats(p)} seat${lastSeats(p) === 1 ? '' : 's'} at GE15`}</span></span></Link><SaveButton id={`parties/${p.id}`} quiet /></li>))}</ul>
           : <Empty onReset={reset}>No party matches these filters.</Empty>}
       </section>
     </div>
@@ -64,7 +65,7 @@ export function RangeTrack({ rows, dim }: { rows: Party[]; dim: Dimension }) {
     <div className="range">
       <div className="range-ends"><span>{d.lo}</span><span>{d.hi}</span></div>
       <ul>{rows.map((p) => { const v = p.positions?.[dim]; return (
-        <li key={p.id}><b>{p.abbr}</b>
+        <li key={p.id}><b><PartySymbol id={p.id} />{p.abbr}</b>
           {v ? <><span className="range-line" role="img" aria-label={`${p.abbr}: ${v.lo} to ${v.hi} on a scale from 0, ${d.lo.toLowerCase()}, to 10, ${d.hi.toLowerCase()}`}><i style={{ left: `${v.lo * 10}%`, width: `${(v.hi - v.lo) * 10}%` }} /></span><p>{v.why}</p></>
             : <p className="muted">Not placed. We did not find enough evidence.</p>}
         </li>) })}</ul>
@@ -84,15 +85,16 @@ export function PartyProfile() {
   const toc = [['background', 'Background'], ['ideas', 'Ideology and principles'], ['policies', 'Policies'], ...(rec.length ? [['record', 'Electoral record']] : []), ['milestones', 'Milestones'], ['support', 'Who supports it'], ['controversies', 'Controversies'], ['ties', 'Relationships'], ['sources', 'Sources']].map(([i, t]) => ({ id: i, t }))
   return (
     <div className="wrap page">
-      <PageHead crumbs={[['Parties', '/parties']]} title={<>{p.name}{p.name !== p.abbr && <span className="h1-sub">{p.abbr}</span>}</>} lead={p.summary}
+      <PageHead crumbs={[['Parties', '/parties']]} title={<>{p.name}{p.name !== p.abbr && <span className="h1-sub">{p.abbr}</span>}</>} lead={p.summary} mark={<PartySymbol id={p.id} size="l" alt={`Symbol of ${p.abbr}`} />}
         actions={<><SaveButton id={`parties/${p.id}`} /><Link className="btn" to={`/parties/compare?p=${p.id}`}>Compare with others</Link></>} />
       <Article rail={<>
         <dl className="facts">
           {p.malay && <div><dt>Name in Malay</dt><dd lang="ms">{p.malay}</dd></div>}
+          <div><dt>Symbol</dt><dd>As registered with the Election Commission<span className="fact-note"><Link to="/research?ref=spr-symbols">List of 28 November 2026</Link></span></dd></div>
           <div><dt>Founded</dt><dd>{p.founded}{p.foundedNote && <span className="fact-note">{p.foundedNote}</span>}</dd></div>
           <div><dt>Founders</dt><dd>{p.founders}</dd></div>
-          <div><dt>Current leader</dt><dd>{p.leader.name}<span className="fact-note">{p.leader.role}. {p.leader.confirmed ? 'Verified' : 'Not independently confirmed'} {date(p.leader.asOf)}.{p.leader.note && ` ${p.leader.note}`}</span></dd></div>
-          <div><dt>Alignment</dt><dd>{p.alignment.coalition}<span className="fact-note">{p.alignment.note} As of {date(p.alignment.asOf)}.</span></dd></div>
+          <div><dt>Current leader</dt><dd>{p.leader.name}<span className="fact-note">{p.leader.role.replace(/\.$/, '')}. {p.leader.confirmed ? 'Verified' : 'Not independently confirmed'} {date(p.leader.asOf)}.{p.leader.note && ` ${p.leader.note}`}</span></dd></div>
+          <div><dt>Alignment</dt><dd>{p.alignment.coalition}<span className="fact-note">{p.alignment.note.replace(/([^.])$/, '$1.')} As of {date(p.alignment.asOf)}.</span></dd></div>
         </dl>
         <Toc items={toc} /></>}>
         <section id="background"><h2>Background</h2><div className="prose">{p.background.map((b, i) => <p key={i}>{b}</p>)}</div>
@@ -113,7 +115,7 @@ export function PartyProfile() {
         <section id="support"><h2>Who supports it</h2><p className="prose">{p.support}</p></section>
         <section id="controversies"><h2>Controversies and criticism</h2>{p.controversies.length ? <ul className="prose bullets">{p.controversies.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="prose">None recorded here. That reflects the limits of this page, not a finding.</p>}</section>
         {(links.length > 0 || p.memberships.length > 0) && <section id="ties"><h2>Relationships</h2>
-          <ul className="ties">{links.map((l) => { const o = byId.get(l.a === p.id ? l.b : l.a)!; return <li key={l.a + l.b + l.type}><span className="tag tag-plain">{verb[l.type]}</span><p><Link to={`/parties/${o.id}`}>{o.abbr}</Link>, {l.year}. {l.note}</p></li> })}</ul>
+          <ul className="ties">{links.map((l) => { const o = byId.get(l.a === p.id ? l.b : l.a)!; return <li key={l.a + l.b + l.type}><span className="tag tag-plain">{verb[l.type]}</span><p><PartySymbol id={o.id} /><Link to={`/parties/${o.id}`}>{o.abbr}</Link>, {l.year}. {l.note}</p></li> })}</ul>
           {p.memberships.length > 0 && <p className="muted" style={{ marginTop: 14 }}>Coalitions: {p.memberships.map((x) => `${x.c} (${x.from}–${x.to ?? 'now'})`).join(', ')}. <Link to="/parties/relationships">See the tracker</Link></p>}</section>}
         <ReferenceList ids={p.refs} />
       </Article>
@@ -141,14 +143,14 @@ export function PartyCompare() {
     <div className="wrap page">
       <PageHead crumbs={[['Parties', '/parties']]} title="Compare parties" lead="Choose two to four parties. Positions are shown as ranges, because parties are divided inside and outsiders can be wrong." />
       <fieldset className="picker"><legend>Parties <span className="muted">({picked.length} of 4 selected)</span></legend>
-        <div className="chips">{placed.map((p) => { const on = picked.includes(p); return <button key={p.id} type="button" aria-pressed={on} disabled={!on && picked.length >= 4} onClick={() => flip(p.id)}>{p.abbr}</button> })}</div>
-        <details className="more"><summary>More parties, with facts but no estimated positions</summary><div className="chips">{others.map((p) => { const on = picked.includes(p); return <button key={p.id} type="button" aria-pressed={on} disabled={!on && picked.length >= 4} onClick={() => flip(p.id)}>{p.abbr}</button> })}</div></details>
+        <div className="chips">{placed.map((p) => { const on = picked.includes(p); return <button key={p.id} type="button" aria-pressed={on} disabled={!on && picked.length >= 4} onClick={() => flip(p.id)}><PartySymbol id={p.id} />{p.abbr}</button> })}</div>
+        <details className="more"><summary>More parties, with facts but no estimated positions</summary><div className="chips">{others.map((p) => { const on = picked.includes(p); return <button key={p.id} type="button" aria-pressed={on} disabled={!on && picked.length >= 4} onClick={() => flip(p.id)}><PartySymbol id={p.id} />{p.abbr}</button> })}</div></details>
       </fieldset>
       {picked.length < 2 ? <Empty>Select at least two parties to see a comparison.</Empty> : <>
         <section className="section"><div className="section-head"><h2>Where they stand</h2><p>Editorial estimates based on manifestos, voting and governing records, and scholarship. They are arguments to test, not measurements. <Link to="/about">How we place parties</Link></p></div>
           <div className="dims">{dims.map((d) => <div className="dim" key={d}><h3>{dimensions[d].label}</h3><p className="muted">{dimensions[d].about}</p><RangeTrack rows={picked} dim={d} /></div>)}</div></section>
         <section className="section"><h2>Facts side by side</h2>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="Party facts"><table className="cmp" style={{ minWidth: 170 + picked.length * 220 }}><thead><tr><td />{picked.map((p) => <th key={p.id} scope="col"><Link to={`/parties/${p.id}`}>{p.abbr}</Link></th>)}</tr></thead>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Party facts"><table className="cmp" style={{ minWidth: 170 + picked.length * 220 }}><thead><tr><td />{picked.map((p) => <th key={p.id} scope="col"><PartySymbol id={p.id} size="m" /><Link to={`/parties/${p.id}`}>{p.abbr}</Link></th>)}</tr></thead>
             <tbody>{facts.map(([t, f]) => <tr key={t}><th scope="row">{t}</th>{picked.map((p) => <td key={p.id}>{f(p)}</td>)}</tr>)}</tbody></table></div></section>
       </>}
     </div>

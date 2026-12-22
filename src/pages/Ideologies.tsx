@@ -4,6 +4,7 @@ import { NotFound } from '../App'
 import { Figure, useTip, useWidth } from '../charts/frame'
 import { placeLabels } from '../charts/labels'
 import { Icon } from '../components/Icon'
+import { PartySymbol } from '../components/PartySymbol'
 import { ReferenceList } from '../components/References'
 import { Article, PageHead, Related, SaveButton, Select, Toc, useTitle } from '../components/ui'
 import { dimensionsExplained, ideologies } from '../content/ideologies'
@@ -12,7 +13,8 @@ import { thinkers } from '../content/thinkers'
 import type { Dimension } from '../content/types'
 
 const families = [...new Set(ideologies.map((i) => i.family))]
-const thinkerId = (n: string) => thinkers.find((t) => t.name === n)?.id
+/** Lists hold a thinker's id when the library has a page for them, or a plain name when it does not. */
+const thinker = (n: string) => thinkers.find((t) => t.id === n || t.name === n)
 
 function Spectrum() {
   const [ref, w] = useWidth()
@@ -63,8 +65,8 @@ export function IdeologyProfile() {
     <div className="wrap page">
       <PageHead crumbs={[['Ideology', '/ideologies']]} title={i.name} lead={i.summary} meta={<span>{i.family}</span>} actions={<SaveButton id={`ideologies/${i.id}`} />} />
       <Article rail={<><Toc items={toc} />
-        <div><h2 className="h4" style={{ marginBottom: 8 }}>Associated thinkers</h2><ul className="rail-links">{i.thinkers.map((t) => <li key={t}>{thinkerId(t) ? <Link to={`/library/thinkers/${thinkerId(t)}`}>{t}</Link> : t}</li>)}</ul></div>
-        {held.length > 0 && <div><h2 className="h4" style={{ marginBottom: 8 }}>Parties where this current is present</h2><p className="chips">{held.map((p) => <Link key={p.id} className="chip" to={`/parties/${p.id}`}>{p.abbr}</Link>)}</p></div>}</>}>
+        <div><h2 className="h4" style={{ marginBottom: 8 }}>Associated thinkers</h2><ul className="rail-links">{i.thinkers.map((t) => <li key={t}>{thinker(t) ? <Link to={`/library/thinkers/${thinker(t)!.id}`}>{thinker(t)!.name}</Link> : t}</li>)}</ul></div>
+        {held.length > 0 && <div><h2 className="h4" style={{ marginBottom: 8 }}>Parties where this current is present</h2><p className="chips">{held.map((p) => <Link key={p.id} className="chip" to={`/parties/${p.id}`}><PartySymbol id={p.id} />{p.abbr}</Link>)}</p></div>}</>}>
         <section id="dims"><h2>Four dimensions</h2><dl className="deflist"><div><dt>Economic</dt><dd>{i.economic}</dd></div><div><dt>Social</dt><dd>{i.social}</dd></div><div><dt>Cultural</dt><dd>{i.cultural}</dd></div><div><dt>Institutional</dt><dd>{i.institutional}</dd></div></dl></section>
         <section id="origins"><h2>Origins</h2><p className="prose">{i.origins}</p></section>
         <section id="core"><h2>Core ideas</h2><ul className="prose bullets">{i.ideas.map((x) => <li key={x}>{x}</li>)}</ul></section>
@@ -157,7 +159,7 @@ function PartyPlane() {
             <circle cx={l.x} cy={l.y} r="14" fill="transparent" /><circle cx={l.x} cy={l.y} r="6" style={{ fill: `var(--c-${reg(p.id)})` }} stroke="var(--paper)" strokeWidth="1.5" />{l.show && <text x={l.x + l.dx} y={l.y + l.dy} textAnchor={l.anchor}>{p.abbr}</text>}
           </g>) })}
       </svg></div></div>
-        {sel && <div className="plane-info" aria-live="polite"><h3>{sel.abbr}</h3><dl className="deflist"><div><dt>{dimensions[a].label}</dt><dd>{sel.positions![a]!.why}</dd></div><div><dt>{dimensions[b].label}</dt><dd>{sel.positions![b]!.why}</dd></div></dl><Link className="btn" to={`/parties/${sel.id}`}>Open profile</Link></div>}
+        {sel && <div className="plane-info" aria-live="polite"><h3 className="with-sym"><PartySymbol id={sel.id} size="m" />{sel.abbr}</h3><dl className="deflist"><div><dt>{dimensions[a].label}</dt><dd>{sel.positions![a]!.why}</dd></div><div><dt>{dimensions[b].label}</dt><dd>{sel.positions![b]!.why}</dd></div></dl><Link className="btn" to={`/parties/${sel.id}`}>Open profile</Link></div>}
       </div>
     </Figure>
   )

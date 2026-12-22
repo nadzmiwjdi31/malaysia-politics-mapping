@@ -1,6 +1,6 @@
 // Checks that every id, reference and cross-link in src/content resolves.
 // Node strips the TypeScript types itself, so no build step is needed.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 const load = (f) => import(`../src/content/${f}.ts`)
 const [sys, par, ideo, lead, dyn, mon, his, thi, boo, quo, ref, glo, cas, pat] = await Promise.all(
   ['system', 'parties', 'ideologies', 'leaders', 'dynamics', 'monitor', 'history', 'thinkers', 'books', 'quotes', 'references', 'glossary', 'cases', 'pathways'].map(load))
@@ -20,6 +20,7 @@ const sets = {
   history: ids(his.events, 'history'), thinkers: ids(thi.thinkers, 'thinkers'), glossary: ids(glo.terms, 'glossary'),
   cases: ids(cas.cases, 'cases'), learn: ids(pat.pathways, 'learn'),
 }
+for (const id of [...sets.parties, 'bn', 'ph', 'pn', 'gps', 'grs']) if (!existsSync(new URL(`../public/symbols/${id}.webp`, import.meta.url))) fail('symbols', `no symbol for "${id}"`)
 const refs = ids(ref.references, 'references')
 ids(boo.books, 'books'); ids(quo.quotes, 'quotes')
 const pages = new Set(['system', 'system/constitution', 'parties', 'parties/compare', 'parties/relationships', 'parties/evolution', 'ideologies', 'ideologies/compass',
