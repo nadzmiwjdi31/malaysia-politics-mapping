@@ -85,7 +85,7 @@ Design tokens and rules are in [DESIGN.md](DESIGN.md).
 - Election results: Malaysian Election Corpus by Thevesh Thevananthan, CC0. Two polling dates are corrected here (27 July 1955 and 19 August 1959).
 - Constituency boundaries: Department of Statistics Malaysia, CC BY 4.0, simplified.
 - Party and coalition symbols: Election Commission of Malaysia, list of 28 November 2026. They belong to the parties and are used here only to identify them. Rebuild with `scripts/extract-symbols.py`.
-- Photographs of leaders: supplied by the site owner. Most have no recorded source or licence yet. Add them in `src/content/portraits.ts`.
+- Photographs of leaders: supplied by the site owner, credited in `src/content/portraits.ts`. Six have no recorded source, and the source of one is disputed.
 - Fonts: Schibsted Grotesk and Source Serif 4, SIL Open Font License.
 
 ## Limits

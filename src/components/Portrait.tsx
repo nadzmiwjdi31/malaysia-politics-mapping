@@ -9,6 +9,6 @@ export function PortraitFigure({ id, name }: { id: string; name: string }) {
   if (!p) return null
   return (
     <figure className="portrait"><img src={src(id)} alt={`Photograph of ${name}`} width="240" height="300" />
-      <figcaption>{p.credit ? <>Photo: {p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.credit}</a> : p.credit}{p.licence && `, ${p.licence}`}</> : 'Photo source not recorded'}</figcaption></figure>
+      <figcaption>{p.credit ? <>Photo: {p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.credit}</a> : p.credit}{p.licence && `, ${p.licence}`}. Cropped.</> : 'Photo source not recorded'}</figcaption></figure>
   )
 }
