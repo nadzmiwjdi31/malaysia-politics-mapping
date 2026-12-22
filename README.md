@@ -35,6 +35,7 @@ All text lives in `src/content/`, one file per subject. `types.ts` describes eac
 | Political system topics and constitutional articles | `system.ts` |
 | Timeline, case studies, learning pathways | `history.ts`, `cases.ts`, `pathways.ts` |
 | Books, thinkers, quotations, glossary | `books.ts`, `thinkers.ts`, `quotes.ts`, `glossary.ts` |
+| Leader photographs | Add a 4:5 WebP to `public/portraits/`, then its id and credit to `portraits.ts`. Leaders without one keep the plain layout |
 | Sources | `references.ts`. Other files cite these by `id` |
 
 Editorial rules:
@@ -84,6 +85,7 @@ Design tokens and rules are in [DESIGN.md](DESIGN.md).
 - Election results: Malaysian Election Corpus by Thevesh Thevananthan, CC0. Two polling dates are corrected here (27 July 1955 and 19 August 1959).
 - Constituency boundaries: Department of Statistics Malaysia, CC BY 4.0, simplified.
 - Party and coalition symbols: Election Commission of Malaysia, list of 28 November 2026. They belong to the parties and are used here only to identify them. Rebuild with `scripts/extract-symbols.py`.
+- Photographs of leaders: supplied by the site owner, credited in `src/content/portraits.ts`. Six have no recorded source, and the source of one is disputed.
 - Fonts: Schibsted Grotesk and Source Serif 4, SIL Open Font License.
 
 ## Limits

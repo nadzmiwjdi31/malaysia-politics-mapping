@@ -167,9 +167,16 @@ a.row:hover strong { color: var(--accent); }
 .sym { display: inline-grid; place-items: center; flex: none; background: #fff; vertical-align: middle; } .sym img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
 .sym-s { width: 26px; height: 20px; } .sym-s img { max-height: 20px; } .sym-m { width: 60px; height: 44px; } .sym-m img { max-height: 44px; } .sym-l { width: 132px; height: 104px; } .sym-l img { max-height: 104px; }
 .chip:has(.sym), .chips button:has(.sym) { display: inline-flex; align-items: center; gap: 8px; } .chips [aria-pressed='true'] .sym { border-radius: 2px; box-shadow: 0 0 0 2px #fff; }
-.page-head.has-mark { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(32px, 6vw, 88px); max-width: none; } .has-mark > * { grid-column: 1; } .has-mark > .sym { grid-column: 2; grid-row: 1 / span 4; align-self: start; place-items: start; }
+.page-head.has-mark { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(32px, 6vw, 88px); max-width: none; grid-template-rows: auto auto auto 1fr; } .has-mark > * { grid-column: 1; } .has-mark > .sym { grid-column: 2; grid-row: 1 / span 4; align-self: start; place-items: start; }
 @media (max-width: 1100px) { .page-head.has-mark { grid-template-columns: minmax(0, 1fr) auto; } }
 .cmp thead .sym { display: flex; justify-content: start; margin-bottom: 8px; } .cmp thead a { display: inline-block; }
 .net-party { display: flex; gap: 14px; align-items: flex-start; } .with-sym { display: flex; align-items: center; gap: 14px; } .lead-party { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
 .range li b { display: flex; align-items: center; gap: 8px; } .ties .sym { margin-right: 8px; } .coal h3 .sym { width: 44px; height: 26px; } .coal h3 .sym img { max-height: 26px; }
 @media (max-width: 700px) { .page-head.has-mark { display: block; } .has-mark > .sym { width: 96px; height: 72px; margin-bottom: 14px; place-items: start; } .has-mark > .sym img { max-height: 72px; } }
+/* Leader photographs, 4:5. Leaders without one keep the plain layout. */
+.thumb { display: block; width: 72px; height: 90px; object-fit: cover; border-radius: 4px; background: var(--band-2); }
+.people a.with-thumb { grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 18px; } .with-thumb .thumb { grid-row: 1 / span 3; } .with-thumb > :not(.thumb) { grid-column: 2; }
+.cmp thead .thumb { margin-bottom: 10px; } .cmp thead th { vertical-align: bottom; }
+.has-mark > .portrait { grid-column: 2; grid-row: 1 / span 4; align-self: start; } .portrait img { display: block; width: 240px; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px; background: var(--band-2); } .portrait figcaption { margin-top: 8px; font-size: 0.82rem; color: var(--ink-3); max-width: 240px; }
+@media (max-width: 1100px) { .portrait img, .portrait figcaption { width: 200px; } }
+@media (max-width: 700px) { .portrait { margin-bottom: 18px; } .portrait img, .portrait figcaption { width: 160px; } }

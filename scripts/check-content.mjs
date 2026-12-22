@@ -21,6 +21,8 @@ const sets = {
   cases: ids(cas.cases, 'cases'), learn: ids(pat.pathways, 'learn'),
 }
 for (const id of [...sets.parties, 'bn', 'ph', 'pn', 'gps', 'grs']) if (!existsSync(new URL(`../public/symbols/${id}.webp`, import.meta.url))) fail('symbols', `no symbol for "${id}"`)
+const { portraits } = await load('portraits')
+for (const id of Object.keys(portraits)) { if (!sets.leaders.has(id)) fail('portraits', `no leader "${id}"`); if (!existsSync(new URL(`../public/portraits/${id}.webp`, import.meta.url))) fail('portraits', `no file for "${id}"`) }
 const refs = ids(ref.references, 'references')
 ids(boo.books, 'books'); ids(quo.quotes, 'quotes')
 const pages = new Set(['system', 'system/constitution', 'parties', 'parties/compare', 'parties/relationships', 'parties/evolution', 'ideologies', 'ideologies/compass',
