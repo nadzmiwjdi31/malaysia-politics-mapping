@@ -1,1 +1,84 @@
-# malaysia-politics-mapping
+# Peta Politik
+
+An interactive knowledge base on Malaysian politics: institutions, parties, ideas, leaders, elections, history and current issues, with sources.
+
+It is a static site built with Vite, React and TypeScript. There is no server or database to run, and it works from any static host or subfolder.
+
+## Run it
+
+Needs Node 22.18 or later.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Checks types and content, then writes the site to `dist/` |
+| `npm run check` | Types, plus every cross-link, reference and constitutional article in the content |
+| `npm run test:e2e` | Opens every route on desktop and mobile and exercises each tool. Build first. Needs Playwright with Chromium |
+| `npm run data:elections` | Rebuilds the election files from a checkout of the source corpus |
+
+## Update the content
+
+All text lives in `src/content/`, one file per subject. `types.ts` describes each field, and your editor will flag anything missing. Nothing else needs changing: directories, search, cross-links and filters are built from these files.
+
+| To change | Edit |
+| --- | --- |
+| Current issues and their date | `monitor.ts`. Set `updated` on the issue and `snapshotDate` for the site. Readers who follow an issue see that it changed |
+| Party facts, positions and coalition history | `parties.ts` |
+| Leaders and leadership styles | `leaders.ts` |
+| Political system topics and constitutional articles | `system.ts` |
+| Timeline, case studies, learning pathways | `history.ts`, `cases.ts`, `pathways.ts` |
+| Books, thinkers, quotations, glossary | `books.ts`, `thinkers.ts`, `quotes.ts`, `glossary.ts` |
+| Sources | `references.ts`. Other files cite these by `id` |
+
+Editorial rules:
+
+- Label each claim on the monitor as `fact`, `position`, `analysis` or `projection`.
+- Set `check: 'primary'` on a quotation only after matching its wording to a published text.
+- Set `check: 'confirmed'` on a reference only after finding the record itself.
+- Give party positions as ranges with a reason. They are estimates.
+
+## Update the election data
+
+Clone the [Malaysian Election Corpus](https://github.com/Thevesh/paper-malaysian-election-corpus), then point the script at its `data` folder. `GEO_FILE` is the parliamentary boundary GeoJSON from the Department of Statistics Malaysia.
+
+```bash
+MECO_DIR=path/to/corpus/data GEO_FILE=path/to/electoral_0_parlimen.geojson npm run data:elections
+```
+
+The election explorer has a “Check for newer data” button that compares this copy with the corpus.
+
+## Structure
+
+```
+src/content/     text and data, no layout
+src/pages/       one file per section
+src/tools/       institution map, bill stepper, majority calculator, seat map
+src/charts/      seat chart, lines, bars, shared frame with table view
+src/components/  shell, search, citations, buttons, filters
+src/lib/         search index, reading list, formatting, election types
+src/styles/      base.css (tokens), layout.css, pages.css
+public/data/     constituency results and boundaries, loaded on demand
+scripts/         data builder, content checker, browser test
+```
+
+Design tokens and rules are in [DESIGN.md](DESIGN.md).
+
+## Data and licences
+
+- Election results: Malaysian Election Corpus by Thevesh Thevananthan, CC0. Two polling dates are corrected here (27 July 1955 and 19 August 1959).
+- Constituency boundaries: Department of Statistics Malaysia, CC BY 4.0, simplified.
+- Fonts: Schibsted Grotesk and Source Serif 4, SIL Open Font License.
+
+## Limits
+
+- Current affairs are a snapshot of 22 December 2026 and do not update themselves.
+- Party positions, compass coordinates and leadership styles are editorial estimates. Do not cite them as data.
+- Some references come from standard bibliographic knowledge and are marked for checking.
+- The text was written with AI assistance and has not been peer reviewed.
