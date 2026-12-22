@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { NotFound } from '../App'
 import { PartySymbol } from '../components/PartySymbol'
+import { hasPortrait, PortraitFigure, Thumb } from '../components/Portrait'
 import { ReferenceList } from '../components/References'
 import { Article, Empty, PageHead, Related, SaveButton, Select, TextFilter, Toc, useTitle } from '../components/ui'
 import { leaders, styles } from '../content/leaders'
@@ -28,7 +29,7 @@ export function LeaderDirectory() {
       <div className="controls"><TextFilter label="Search leaders" value={q} onChange={setQ} placeholder="Name or office" /><Select label="Leadership style" value={style} onChange={setStyle} options={[['All', 'All styles'], ...styleIds.map((s) => [s, `${styles[s].name}, strong or defining`] as const)]} /></div>
       {list.length ? cats.map((c) => { const g = list.filter((l) => l.category === c); return g.length > 0 && (
         <section key={c} className="group"><h2>{{ 'Prime minister': 'Prime ministers', 'Founding figure': 'Founding figures', Opposition: 'Opposition leaders', 'State leader': 'State leaders' }[c]}</h2>
-          <ul className="people">{g.map((l) => <li key={l.id}><Link to={`/leaders/${l.id}`}><strong>{l.name}</strong><span className="muted">{l.term ?? life(l)}</span><span>{l.summary}</span></Link></li>)}</ul></section>) }) : <Empty onReset={() => { setQ(''); setStyle('All') }}>No leader matches.</Empty>}
+          <ul className="people">{g.map((l) => <li key={l.id}><Link className={hasPortrait(l.id) ? 'with-thumb' : undefined} to={`/leaders/${l.id}`}><Thumb id={l.id} /><strong>{l.name}</strong><span className="muted">{l.term ?? life(l)}</span><span>{l.summary}</span></Link></li>)}</ul></section>) }) : <Empty onReset={() => { setQ(''); setStyle('All') }}>No leader matches.</Empty>}
       <section className="section"><div className="section-head"><h2>Eight leadership styles</h2><p>{caveat}</p></div>
         <dl className="deflist two">{styleIds.map((s) => <div key={s}><dt>{styles[s].name}</dt><dd>{styles[s].def} <span className="muted">Look for: {styles[s].look} Concept from {styles[s].source}.</span></dd></div>)}</dl></section>
     </div>
@@ -44,7 +45,7 @@ export function LeaderProfile() {
   const marks = styleIds.filter((s) => l.styles[s]).sort((a, b) => l.styles[b]!.level - l.styles[a]!.level)
   return (
     <div className="wrap page">
-      <PageHead crumbs={[['Leaders', '/leaders']]} title={l.name} lead={l.summary} meta={<span>{life(l)}</span>} actions={<><SaveButton id={`leaders/${l.id}`} /><Link className="btn" to={`/leaders/compare?l=${l.id}`}>Compare</Link></>} />
+      <PageHead crumbs={[['Leaders', '/leaders']]} title={l.name} lead={l.summary} mark={hasPortrait(l.id) && <PortraitFigure id={l.id} name={l.name} />} meta={<span>{life(l)}</span>} actions={<><SaveButton id={`leaders/${l.id}`} /><Link className="btn" to={`/leaders/compare?l=${l.id}`}>Compare</Link></>} />
       <Article rail={<><dl className="facts"><div><dt>Styled as</dt><dd>{l.honorific}</dd></div><div><dt>Offices</dt>{l.offices.map((o) => <dd key={o}>{o}</dd>)}</div><div><dt>Party</dt><dd>{l.party.map((p) => <span key={p} className="lead-party"><PartySymbol id={p} /><Link to={`/parties/${p}`}>{entry(`parties/${p}`)?.t.match(/\((.+)\)/)?.[1] ?? entry(`parties/${p}`)?.t}</Link></span>)}</dd></div>{l.asOf && <div><dt>Information current to</dt><dd>{date(l.asOf)}</dd></div>}</dl><Toc items={toc} /></>}>
         <section id="biography"><h2>Biography</h2><div className="prose">{l.biography.map((p, i) => <p key={i}>{p}</p>)}</div></section>
         <section id="milestones"><h2>Career milestones</h2><ol className="miles">{l.milestones.map((m) => <li key={m.y + m.t}><b>{m.y}</b><span>{m.t}</span></li>)}</ol></section>
@@ -80,7 +81,7 @@ export function LeaderCompare() {
       </div>
       {picked.length < 2 ? <Empty>Choose at least two leaders.</Empty> : <>
         <section><h2>Leadership styles</h2><p className="muted" style={{ margin: '8px 0 16px', maxWidth: '72ch' }}>{caveat}</p>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="Leadership styles compared"><table className="cmp" style={{ minWidth: 190 + picked.length * 190 }}><thead><tr><td />{picked.map((l) => <th key={l.id} scope="col"><Link to={`/leaders/${l.id}`}>{l.name}</Link></th>)}</tr></thead>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Leadership styles compared"><table className="cmp" style={{ minWidth: 190 + picked.length * 190 }}><thead><tr><td />{picked.map((l) => <th key={l.id} scope="col"><Thumb id={l.id} /><Link to={`/leaders/${l.id}`}>{l.name}</Link></th>)}</tr></thead>
             <tbody>{styleIds.map((s) => <tr key={s}><th scope="row" title={styles[s].def}>{styles[s].name}</th>{picked.map((l) => { const v = l.styles[s]; return <td key={l.id}><Level n={v?.level ?? 0} />{v && <p className="small">{v.why}</p>}</td> })}</tr>)}</tbody></table></div>
           <p className="fig-note">One dot: present. Two: strong. Three: defining. No filled dots: not marked in our reading of the sources.</p></section>
         <section className="section"><h2>Record</h2><div className="table-scroll" tabIndex={0} role="region" aria-label="Records compared"><table className="cmp" style={{ minWidth: 170 + picked.length * 240 }}><thead><tr><td />{picked.map((l) => <th key={l.id} scope="col">{l.name}<span className="fact-note">{l.term ?? life(l)}</span></th>)}</tr></thead><tbody>{rows.map(([t, f]) => <tr key={t}><th scope="row">{t}</th>{picked.map((l) => <td key={l.id}>{f(l)}</td>)}</tr>)}</tbody></table></div></section>
