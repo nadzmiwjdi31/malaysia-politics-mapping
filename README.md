@@ -54,6 +54,14 @@ MECO_DIR=path/to/corpus/data GEO_FILE=path/to/electoral_0_parlimen.geojson npm r
 
 The election explorer has a “Check for newer data” button that compares this copy with the corpus.
 
+## Hosting
+
+`.github/workflows/pages.yml` checks and builds every pull request, and deploys `main` to GitHub Pages after each merge.
+
+It needs one setting, once: in the repository, open **Settings > Pages** and set **Source** to **GitHub Actions**. The site then appears at <https://nadzmiwjdi31.github.io/malaysia-politics-mapping/>. To redeploy by hand, run the **Pages** workflow from the Actions tab.
+
+Asset paths are relative and routes use the URL hash, so a custom domain or another static host needs no code change.
+
 ## Structure
 
 ```
